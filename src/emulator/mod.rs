@@ -1,7 +1,23 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
-//!
+//! Implements the base structure of the emulator, such as defining the Ferris8
+//! struct, which holds all the values needed to emulate a Chip8 system.
+//! 
+//! Stored in the Ferris8 struct:
+//!     memory      - the memory of the program (rom should be loaded)  
+//!     v           - 16 registers
+//!     i           - instruction counter
+//!     pc          - program counter
+//!     stack       - call stack
+//!     delay-timer - timer for arbitrary delay
+//!     sound-timer - timer for sound
+//!     display     - the on status of each pixel
+//!     keys        - the press states of the 16 keys
+//!     quirks      - random quirks from different types of chip8 systems
+//!     rng         - which type of rng the cpu is using (System or Fixed)
+//! 
+//! Ferris8 implements default, which calls new and using the default quirk profile
+//! and SystemRNG. 
 //!
 
 #![allow(dead_code)] // REMOVE THIS WHEN CPU USES EVERYTHING
@@ -19,6 +35,7 @@ mod tests;
 // Packages
 use crate::rng::{RandomSource, SystemRNG};
 use quirks::Quirks;
+use instruction::Instr;
 
 /// The width of the screen
 pub const WIDTH: usize = 64;
@@ -116,7 +133,12 @@ impl Ferris8 {
     // Step
     /// Execute the next instruction
     pub fn step(&mut self) {
-        /* IMPLEMENT THIS */
+        let opcode = self.fetch();
+
+        match Instr::from(opcode) {
+            /* ADD OPCODES */
+            _ => {}
+        }
     }
 
     // Tick Timers

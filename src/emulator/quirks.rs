@@ -1,7 +1,19 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
+//! Defines the different quirk profiles that the emulator supports.
+//! 
+//! Currently supported quirk profiles:
+//!     Vip
+//!     Chip48
+//!     SuperChip
 //!
+//! Currently supported quirks:
+//!     shift_uses_vy
+//!     load_store_increments_i
+//!     jump_uses_vx
+//!     sprite_wrap
+//!     vf_reset
+//!     display_wait
 //!
 
 // Quirk Profile
