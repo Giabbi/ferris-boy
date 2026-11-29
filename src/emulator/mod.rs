@@ -12,6 +12,10 @@ pub mod instruction;
 pub mod quirks;
 pub mod savestate;
 
+// Test Module
+#[cfg(test)]
+mod tests;
+
 // Packages
 use crate::rng::{RandomSource, SystemRNG};
 use quirks::Quirks;
