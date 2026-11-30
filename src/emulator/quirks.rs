@@ -1,7 +1,7 @@
 //! Created by Zachary Lebak
 //!
 //! Defines the different quirk profiles that the emulator supports.
-//! 
+//!
 //! Currently supported quirk profiles:
 //!     Vip
 //!     Chip48

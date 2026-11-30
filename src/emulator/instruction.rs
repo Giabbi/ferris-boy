@@ -10,40 +10,40 @@
 /// (according to https://tobiasvl.github.io/blog/write-a-chip-8-emulator/#instructions))
 #[derive(Debug, Clone, Copy, PartialEq)] // easily compare, copy, and print instructions
 pub enum Instr {
-    ClearScreen,        // 00E0
-    Jump { nnn: u16 },  // 1NNN
-    Return,             // 00EE
-    Call { nnn: u16 },  // 2NNN
-    Equals { x: u8, nn: u8 },   // 3XNN
-    NotEquals { x: u8, nn: u8 },// 4XNN
-    EqualsReg { x: u8, y: u8 }, // 5XY0
-    NotEqualsReg { x: u8, y: u8},   // 9XY0
-    Set { x: u8, nn: u8 },  // 6XNN
-    Add { x: u8, nn: u8 },  // 7XNN
-    SetReg { x: u8, y: u8 },    // 8XY0
-    BinOrReg { x: u8, y: u8 },  // 8XY1
-    BinAndReg { x: u8, y: u8 }, // 8XY2
-    LogXorReg { x: u8, y: u8 }, // 8XY3
-    AddReg { x: u8, y: u8 },    // 8XY4
-    XSubYReg { x: u8, y: u8 },  // 8XY5
-    YSubXReg { x: u8, y: u8 },  // 8XY7
-    RightShift { x: u8, y: u8 },// 8XY6
-    LeftShift { x: u8, y: u8 }, // 8XYE
-    SetIndex { nnn: u16 },      // ANNN
-    JumpOffset { nnn: u16, x: u8, nn: u8 }, // BNNN / BXNN
-    Random { x: u8, nn: u8 },  // CXNN
+    ClearScreen,                     // 00E0
+    Jump { nnn: u16 },               // 1NNN
+    Return,                          // 00EE
+    Call { nnn: u16 },               // 2NNN
+    Equals { x: u8, nn: u8 },        // 3XNN
+    NotEquals { x: u8, nn: u8 },     // 4XNN
+    EqualsReg { x: u8, y: u8 },      // 5XY0
+    NotEqualsReg { x: u8, y: u8 },   // 9XY0
+    Set { x: u8, nn: u8 },           // 6XNN
+    Add { x: u8, nn: u8 },           // 7XNN
+    SetReg { x: u8, y: u8 },         // 8XY0
+    BinOrReg { x: u8, y: u8 },       // 8XY1
+    BinAndReg { x: u8, y: u8 },      // 8XY2
+    LogXorReg { x: u8, y: u8 },      // 8XY3
+    AddReg { x: u8, y: u8 },         // 8XY4
+    XSubYReg { x: u8, y: u8 },       // 8XY5
+    YSubXReg { x: u8, y: u8 },       // 8XY7
+    RightShift { x: u8, y: u8 },     // 8XY6
+    LeftShift { x: u8, y: u8 },      // 8XYE
+    SetIndex { nnn: u16 },           // ANNN
+    JumpOffset { nnn: u16, x: u8 },  // BNNN / BXNN
+    Random { x: u8, nn: u8 },        // CXNN
     Display { x: u8, y: u8, n: u8 }, // DXYN
-    SkipPressed { x: u8 },      // EX9E
-    SkipNotPressed { x: u8 },   // EXA1
-    GetDelayTimer { x: u8 },    // FX07
-    SetDelayTimer { x: u8 },    // FX15
-    SetSoundTimer { x: u8 },    // FX18
-    AddIndex { x: u8 }, // FX1E
-    GetKey { x: u8 },   // FX0A
-    FontChar { x: u8 }, // FX29
-    Bcd { x: u8 },      // FX33
-    RegToMemory { x: u8 }, // FX55
-    MemoryToReg { x: u8 }, // FX65
+    SkipPressed { x: u8 },           // EX9E
+    SkipNotPressed { x: u8 },        // EXA1
+    GetDelayTimer { x: u8 },         // FX07
+    SetDelayTimer { x: u8 },         // FX15
+    SetSoundTimer { x: u8 },         // FX18
+    AddIndex { x: u8 },              // FX1E
+    GetKey { x: u8 },                // FX0A
+    FontChar { x: u8 },              // FX29
+    Bcd { x: u8 },                   // FX33
+    RegToMemory { x: u8 },           // FX55
+    MemoryToReg { x: u8 },           // FX65
     Unknown(u16),
 }
 
@@ -94,7 +94,7 @@ impl From<u16> for Instr {
             (0x6, _, _, _) => Set { x, nn },
             (0x7, _, _, _) => Add { x, nn },
             (0xA, _, _, _) => SetIndex { nnn },
-            (0xB, _, _, _) => JumpOffset { nnn, x, nn },
+            (0xB, _, _, _) => JumpOffset { nnn, x },
             (0xC, _, _, _) => Random { x, nn },
             (0xD, _, _, _) => Display { x, y, n },
             _ => Unknown(op),
