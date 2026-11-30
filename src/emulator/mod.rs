@@ -43,24 +43,33 @@ pub const WIDTH: usize = 64;
 /// The height of the screen
 pub const HEIGHT: usize = 32;
 
+/// The number of pixels in the screen
+pub const NUM_PIXELS: usize = WIDTH * HEIGHT;
+
 /// The amount of memory chip8 has
 pub const MEMORY_SIZE: usize = 4096;
 
 /// The start of a program, by convention
 pub const PROGRAM_START: usize = 0x200;
 
+/// The number of registers in use by the machine
+pub const NUM_REGISTERS: usize = 16;
+
+/// The number of keys in use by the machine
+pub const NUM_KEYS: usize = 16;
+
 // Ferris8
 /// Contains all of the CPU and other fields needed to run the emulator
 pub struct Ferris8 {
     memory: [u8; MEMORY_SIZE],
-    v: [u8; 16],
+    v: [u8; NUM_REGISTERS],
     i: u16,
     pc: u16,
     stack: Vec<u16>,
     delay_timer: u8,
     sound_timer: u8,
-    display: [bool; WIDTH * HEIGHT],
-    keys: [bool; 16],
+    display: [bool; NUM_PIXELS],
+    keys: [bool; NUM_KEYS],
     quirks: Quirks,
     rng: Box<dyn RandomSource>,
 }
