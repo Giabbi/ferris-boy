@@ -5,6 +5,11 @@
 //!
 
 use ferris8::Ferris8;
+use ferris8::frontend::run;
+use ferris8::frontend::window::MinifbFrontend;
+
+const DEFAULT_SCALE: usize = 10;
+const DEFAULT_CYCLES_PER_FRAME: u32 = 10;
 
 // Main
 /// Creates a new Ferris8 instance, and boots up a ROM
@@ -23,4 +28,11 @@ fn main() {
 
     // DEBUG: print that rom's bytes were loaded
     println!("Loaded {} bytes", rom.len());
+
+    // TEMPORARY: fill display with a checkerboard until Person A merges DXYN
+    ferris8.debug_fill_checkerboard();
+
+    // Open the window and start the 60 Hz emulation loop
+    let mut frontend = MinifbFrontend::new(DEFAULT_SCALE).expect("Could not open window.");
+    run(&mut ferris8, &mut frontend, DEFAULT_CYCLES_PER_FRAME);
 }
