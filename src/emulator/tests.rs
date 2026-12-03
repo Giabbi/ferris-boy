@@ -74,7 +74,7 @@ fn add_regs_sets_carry() {
     c.v[2] = 0x20;
 
     // run
-    run(&mut c, &[8124]);
+    run(&mut c, &[0x8124]);
 
     // wrap value
     assert_eq!(c.v[1], 0x10);
@@ -195,6 +195,8 @@ fn call_and_return() {
 #[test]
 fn draw_sets_and_collides() {
     let mut c = new_cpu();
+
+    c.quirks.display_wait = false;
 
     // sprite for '0'
     c.i = font::FONT_START as u16;

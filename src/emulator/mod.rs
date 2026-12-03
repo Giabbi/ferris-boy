@@ -72,6 +72,7 @@ pub struct Ferris8 {
     keys: [bool; NUM_KEYS],
     quirks: Quirks,
     rng: Box<dyn RandomSource>,
+    waiting_for_display: bool,
 }
 
 // Impl Ferris8
@@ -104,6 +105,7 @@ impl Ferris8 {
             keys: [false; 16],
             quirks,
             rng,
+            waiting_for_display: false,
         }
     }
 
@@ -147,6 +149,9 @@ impl Ferris8 {
         // sat sub avoids overflow
         self.delay_timer = self.delay_timer.saturating_sub(1);
         self.sound_timer = self.sound_timer.saturating_sub(1);
+
+        // reset waiting for display
+        self.waiting_for_display = false;
     }
 
     // Get Display

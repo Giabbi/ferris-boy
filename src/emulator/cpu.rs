@@ -7,9 +7,9 @@
 #![allow(dead_code)] // REMOVE THIS WHEN CPU USES EVERYTHING
 
 // Packages
+use super::{HEIGHT, WIDTH, NUM_PIXELS};
 use super::instruction::Instr;
-use super::NUM_PIXELS;
-use super::NUM_REGISTERS;
+use super::font::FONT_START;
 use crate::Ferris8;
 
 // Ferris8
@@ -17,6 +17,11 @@ impl Ferris8 {
     // Step
     /// Execute the next instruction
     pub fn step(&mut self) {
+        // skip if waiting for display
+        if self.waiting_for_display {
+            return;
+        }
+
         let opcode = self.fetch();
 
         use Instr::*;
@@ -82,37 +87,52 @@ impl Ferris8 {
     // Ret
     /// Returns from a subroutine
     fn ret(&mut self) {
-        /* UNIMPLEMENTED */
+        // pop the return address
+        if let Some(addr) = self.stack.pop() {
+            self.pc = addr;
+        }
     }
 
     // Call
     /// calls a new subroutine
     fn call(&mut self, nnn: u16) {
-        /* UNIMPLEMENTED */
+        // push current pc
+        self.stack.push(self.pc);
+
+        // set pc
+        self.pc = nnn;
     }
 
     // Equals
     /// Skips the next instruction if VX == NN
     fn equals(&mut self, x: u8, nn: u8) {
-        /* UNIMPLEMENTED */
+        if self.v[x as usize] == nn {
+            self.pc += 2;
+        }
     }
 
     // Not Equals
     /// Skips the next instruction if VX != NN
     fn not_equals(&mut self, x: u8, nn: u8) {
-        /* UNIMPLEMENTED */
+        if self.v[x as usize] != nn {
+            self.pc += 2;
+        }
     }
 
     // Equals Reg
     /// Skips the next instruction if VX == VY
     fn equals_reg(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        if self.v[x as usize] == self.v[y as usize] {
+            self.pc += 2;
+        }
     }
 
     // Not Equals Reg
     /// skips the next instruction if VX != VY
     fn not_equals_reg(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        if self.v[x as usize] == self.v[y as usize] {
+            self.pc += 2;
+        }
     }
 
     // Set
@@ -124,7 +144,7 @@ impl Ferris8 {
 
     // Add
     /// Adds NN to VX
-    /// 
+    ///
     /// Does not affect the carry flag
     fn add(&mut self, x: u8, nn: u8) {
         // get val
@@ -146,7 +166,7 @@ impl Ferris8 {
 
     // Bin Or Reg
     /// Sets VX to the outcome of VX | VY
-    /// 
+    ///
     /// Depending on the quirk profile, may reset VF to 0
     fn bin_or_reg(&mut self, x: u8, y: u8) {
         // compute or and put it into vx
@@ -160,7 +180,7 @@ impl Ferris8 {
 
     // Bin And Reg
     /// Sets VX to the outcome of VX & VY
-    /// 
+    ///
     /// Depending on the quirk profile, may reset VF to 0
     fn bin_and_reg(&mut self, x: u8, y: u8) {
         // compute and then put ito vx
@@ -174,7 +194,7 @@ impl Ferris8 {
 
     // Log Xor Reg
     /// Sets VX to the outcome of VX ^ VY
-    /// 
+    ///
     /// Depending on the quirk profile, may reset VF to 0
     fn log_xor_reg(&mut self, x: u8, y: u8) {
         // compute xor then put into vx
@@ -188,7 +208,7 @@ impl Ferris8 {
 
     // Add Reg
     /// Sets VX to VX + VY
-    /// 
+    ///
     /// Affects the carry flag. If result > 255, VF = 1, else 0
     fn add_reg(&mut self, x: u8, y: u8) {
         // get val of vx and vy
@@ -196,25 +216,47 @@ impl Ferris8 {
         let vy = self.v[y as usize];
 
         // check for overflow
-        match vx.checked_add(vy) {
-            Some(_) => self.v[0xF] = 0,
-            None => self.v[0xF] = 1,
-        }
+        let (sum, over) = vx.overflowing_add(vy);
 
-        // wrapping add
-        self.v[x as usize] = vx.wrapping_add(vy);
+        // set vx and vf
+        self.v[x as usize] = sum;
+        self.v[0xF] = over as u8;
     }
 
     // X Sub Y Reg
     /// Sets VX to the outcome of VX - VY
     fn x_sub_y_reg(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        // get vx, vy
+        let vx = self.v[x as usize];
+        let vy = self.v[y as usize];
+
+        // set vf if first is >=
+        if vx >= vy {
+            self.v[0xF] = 1;
+        } else {
+            self.v[0xF] = 0;
+        }
+
+        // wrap subtract
+        self.v[x as usize] = vx.wrapping_sub(vy);
     }
 
     // Y Sub X Reg
     /// Sets VX to the outcome of VY - VX
     fn y_sub_x_reg(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        // get vx, vy
+        let vx = self.v[x as usize];
+        let vy = self.v[y as usize];
+
+        // set vf if first is >=
+        if vy >= vx {
+            self.v[0xF] = 1;
+        } else {
+            self.v[0xF] = 0;
+        }
+
+        // wrap subtract
+        self.v[x as usize] = vy.wrapping_sub(vx);
     }
 
     // Right Shift
@@ -223,7 +265,22 @@ impl Ferris8 {
     /// Depending on quirk profile, value of VY is put into VX first,
     /// or is completely ignored
     fn right_shift(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        // use vy if quirk says to
+        if self.quirks.shift_uses_vy {
+            self.v[x as usize] = self.v[y as usize];
+        }
+
+        // get vx
+        let vx = self.v[x as usize];
+
+        // get lowest bit
+        let shift_bit = vx & 0x1;
+
+        // set vf based on removed bit
+        self.v[0xF] = shift_bit;
+
+        // perform right shift
+        self.v[x as usize] = vx >> 1;
     }
 
     // Left Shift
@@ -232,7 +289,22 @@ impl Ferris8 {
     /// Depending on quirk profile, value of VY is put into VY first,
     /// or is completely ignored
     fn left_shift(&mut self, x: u8, y: u8) {
-        /* UNIMPLEMENTED */
+        // use vy if quirk says to
+        if self.quirks.shift_uses_vy {
+            self.v[x as usize] = self.v[y as usize];
+        }
+
+        // get vx
+        let vx = self.v[x as usize];
+
+        // get lowest bit
+        let shift_bit = (vx >> 7) & 0x1;
+
+        // set vf based on removed bit
+        self.v[0xF] = shift_bit;
+
+        // perform right shift
+        self.v[x as usize] = vx << 1;
     }
 
     // Set Index
@@ -251,7 +323,7 @@ impl Ferris8 {
         } else {
             self.v[0] as u16
         };
-        
+
         // set pc
         self.pc = nnn + offset;
     }
@@ -275,24 +347,92 @@ impl Ferris8 {
     /// All pixels that are on in sprite will flip pixels on screen
     /// that it is drawn to. If any pixels were turned off, VF
     /// register is set to 1, otherwise 0.
-    /// 
+    ///
     /// Some implementations differ based on the quirks sprite_wrap and display_wait.
     fn display(&mut self, x: u8, y: u8, n: u8) {
-        /* UNIMPLEMENTED */
+        // get vx, vy
+        let vx = self.v[x as usize] as usize;
+        let vy = self.v[y as usize] as usize;
+
+        // get x and y coordinates
+        let start_x = vx % WIDTH;
+        let start_y = vy % HEIGHT;
+
+        // reset vf
+        self.v[0xF] = 0;
+
+        // loop through rows
+        for row in 0..n as usize {
+            // check if hit vertical edge
+            let mut py = start_y + row;
+            if py >= HEIGHT {
+                // wrap if quirk, skip rest of rows otherwise
+                if self.quirks.sprite_wrap {
+                    py %= HEIGHT;
+                } else {
+                    break;
+                }
+            }
+
+            // get sprite row
+            let Some(&sprite) = self.memory.get(self.i as usize + row) else {
+                break; // stop if I points past memory
+            };
+
+            // loop through columns
+            for col in 0..8usize {
+                // check if hit horizontal edge
+                let mut px = start_x + col;
+                if px >= WIDTH {
+                    // wrap if quirk, skip rest of cols otherwise
+                    if self.quirks.sprite_wrap {
+                        px %= WIDTH;
+                    } else {
+                        break;
+                    }
+                }
+
+                // check for already lit
+                if sprite & (0x80 >> col) != 0 {
+                    let index = py * WIDTH + px;
+
+                    // check for collision with old pixel
+                    if self.display[index] {
+                        self.v[0xF] = 1;
+                    }
+
+                    // flip pixel
+                    self.display[index] ^= true;
+                }
+            }
+        }
+
+        // display wait quirk
+        if self.quirks.display_wait {
+            self.waiting_for_display = true;
+        }
     }
 
     // Skip Pressed
     /// Skips the next instruction if the key corresponding to
     /// VX is pressed
     fn skip_pressed(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        let vx = self.v[x as usize] as usize;
+
+        if self.keys[vx] {
+            self.pc += 2;
+        }
     }
 
     // Skip Not Pressed
     /// Skips the next instruction if the key corresponding to
     /// VX is not pressed
     fn skip_not_pressed(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        let vx = self.v[x as usize] as usize;
+
+        if !self.keys[vx] {
+            self.pc += 2;
+        }
     }
 
     // Get Delay Timer
@@ -325,7 +465,7 @@ impl Ferris8 {
     // Get Key
     /// Waits until there is input, then sets VX to
     /// the corresponding value of the key pressed
-    fn get_key(&mut self, x: u8) {
+    fn get_key(&mut self, _x: u8) {
         /* UNIMPLEMENTED */
     }
 
@@ -333,7 +473,11 @@ impl Ferris8 {
     /// Sets the index register to the address of the
     /// hexadecimal character in VX
     fn font_char(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        // get digit
+        let digit = (self.v[x as usize] & 0xF) as u16;
+
+        // set index register using FONT_START
+        self.i = FONT_START as u16 + digit * 5;
     }
 
     // Bcd
@@ -342,7 +486,31 @@ impl Ferris8 {
     ///
     /// Ex: VX = 156 -> I(1), I+1(5), I+2(6)
     fn bcd(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        // get vx
+        let vx = self.v[x as usize];
+
+        // split into 3 digits
+        let hundreds = (vx / 100) % 10;
+        let tens = (vx / 10) % 10;
+        let ones = vx % 10;
+
+        // get index
+        let vi = self.i as usize;
+
+        // set hundreds
+        if let Some(cell) = self.memory.get_mut(vi) {
+            *cell = hundreds;
+        }
+
+        // set tens
+        if let Some(cell) = self.memory.get_mut(vi + 1) {
+            *cell = tens;
+        }
+
+        // set ones
+        if let Some(cell) = self.memory.get_mut(vi + 2) {
+            *cell = ones;
+        }
     }
 
     // Reg To Memory
@@ -354,7 +522,24 @@ impl Ferris8 {
     /// Depending on the quirk profile, I may be overwritten
     /// to the end of written memory (I+X+1)
     fn reg_to_memory(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        // get index register
+        let vi = self.i;
+
+        // loop through registers
+        for reg in 0..=x {
+            // get address
+            let addr = vi.wrapping_add(reg as u16) as usize;
+
+            // skip if out of memory bounds
+            if let Some(cell)= self.memory.get_mut(addr) {
+                *cell = self.v[reg as usize];
+            }
+        }
+
+        // quirk profile
+        if self.quirks.load_store_increments_i {
+            self.i = vi.wrapping_add(x as u16 + 1)
+        }
     }
 
     // Memory To Reg
@@ -366,6 +551,23 @@ impl Ferris8 {
     /// Depending on the quirk profile, I may be overwritten
     /// to the end of read memory (I+X+1)
     fn memory_to_reg(&mut self, x: u8) {
-        /* UNIMPLEMENTED */
+        // get index register
+        let vi = self.i;
+
+        // loop through registers
+        for reg in 0..=x {
+            // get address
+            let addr = vi.wrapping_add(reg as u16) as usize;
+
+            // skip if out of memory bounds
+            if let Some(cell)= self.memory.get_mut(addr) {
+                self.v[reg as usize] = *cell;
+            }
+        }
+
+        // quirk profile
+        if self.quirks.load_store_increments_i {
+            self.i = vi.wrapping_add(x as u16 + 1)
+        }
     }
 }
