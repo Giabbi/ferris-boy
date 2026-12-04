@@ -7,9 +7,9 @@
 #![allow(dead_code)] // REMOVE THIS WHEN CPU USES EVERYTHING
 
 // Packages
-use super::{HEIGHT, WIDTH, NUM_PIXELS};
-use super::instruction::Instr;
 use super::font::FONT_START;
+use super::instruction::Instr;
+use super::{HEIGHT, NUM_PIXELS, WIDTH};
 use crate::Ferris8;
 
 // Ferris8
@@ -465,8 +465,12 @@ impl Ferris8 {
     // Get Key
     /// Waits until there is input, then sets VX to
     /// the corresponding value of the key pressed
-    fn get_key(&mut self, _x: u8) {
-        /* UNIMPLEMENTED */
+    fn get_key(&mut self, x: u8) {
+        // get first key that is pressed
+        match self.keys.iter().position(|&k| k) {
+            Some(key) => self.v[x as usize] = key as u8, // found key
+            None => self.pc = self.pc.wrapping_sub(2),   // repeat
+        }
     }
 
     // Font Char
@@ -531,7 +535,7 @@ impl Ferris8 {
             let addr = vi.wrapping_add(reg as u16) as usize;
 
             // skip if out of memory bounds
-            if let Some(cell)= self.memory.get_mut(addr) {
+            if let Some(cell) = self.memory.get_mut(addr) {
                 *cell = self.v[reg as usize];
             }
         }
@@ -560,7 +564,7 @@ impl Ferris8 {
             let addr = vi.wrapping_add(reg as u16) as usize;
 
             // skip if out of memory bounds
-            if let Some(cell)= self.memory.get_mut(addr) {
+            if let Some(cell) = self.memory.get_mut(addr) {
                 self.v[reg as usize] = *cell;
             }
         }

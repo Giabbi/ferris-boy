@@ -1,14 +1,14 @@
 //! Created by Zachary Lebak
 //!
 //! THIS FILE IS TEMPORARY.
-//! 
+//!
 //! This allows for tests to be printed to the terminal
 //! to get a visual test without having to wait for
 //! the frontend to work.
 //!
 
-use ferris8::emulator::{HEIGHT, WIDTH};
 use ferris8::Ferris8;
+use ferris8::emulator::{HEIGHT, WIDTH};
 
 fn main() {
     let path = std::env::args().nth(1).expect("usage: ascii <rom>");
@@ -25,7 +25,7 @@ fn main() {
         ferris8.tick_timers();
     }
 
-    let d = ferris8.get_display();  
+    let d = ferris8.get_display();
     for row in 0..HEIGHT {
         let line: String = (0..WIDTH)
             .map(|col| if d[row * WIDTH + col] { '#' } else { ' ' })
