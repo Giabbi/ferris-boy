@@ -1,10 +1,11 @@
 # ROMs
 
 A few test ROMs and programs used to develop/verify the emulator.
-All are from Timendus on GitHub.
+All of the testing ones are from Timendus on GitHub.
+All of the game roms are from kripod on Github.
 
-[text](https://github.com/Timendus/chip8-test-suite#available-tests)
-
+[Test ROMs](https://github.com/Timendus/chip8-test-suite#available-tests)
+[Game ROMs](https://github.com/kripod/chip8-roms.git)
 
 ## Included ROM - Chip8 Logo
 '1-chip8-logo.ch8'
@@ -121,18 +122,3 @@ All are from Timendus on GitHub.
     3 - SUPER-CHIP hires
     4 - XO-CHIP lores
     5 - XO-CHIP hires
-
-
-## How to Get the ROMs
-
-
-Download each ROM from the GitHub repository linked above.
-
-
-## Not Included ROMs
-
-Comerical or unlicensed ROMs are not present in this repository.
-To run other programs using a CHIP-8 architecture, download them yourself
-and pass the path:
-
-    cargo run -- path/to/game.ch8

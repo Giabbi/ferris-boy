@@ -7,7 +7,6 @@
 pub mod cli;
 pub mod config;
 pub mod emulator;
-pub mod error;
 pub mod frontend;
 pub mod rng;
 

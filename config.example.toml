@@ -1,0 +1,48 @@
+# Ferris8 Sample Configuration File
+# Copy this file (ex., to config.toml) and pass it with:
+#   cargo run -- roms/2-ibm-logo.ch8 --config config.toml
+#
+# Priority order: CLI flags override this file; this file overrides built-in defaults.
+# Any omitted field falls back to its built-in default.
+
+# Number of CHIP-8 CPU instructions executed per 60 Hz frame.
+# Default is 10 (~600 instructions per second).
+speed = 10
+
+# Window pixel scaling factor.
+# The CHIP-8 display is 64x32, so scale = 10 produces a 640x320 window.
+scale = 10
+
+# Interpreter quirk profile.
+# Valid options: "vip" (COSMAC VIP), "chip48", or "superchip".
+quirks = "vip"
+
+# Foreground ("pixel on") color in 6-digit RGB hex.
+# Example retro phosphor green: "#33FF33"
+fg_color = "#FFFFFF"
+
+# Background ("pixel off") color in 6-digit RGB hex.
+# Example dark green CRT background: "#0A1A0A"
+bg_color = "#000000"
+
+# Keyboard bindings mapped to CHIP-8 hex keys 0x0 through 0xF (in hex order: 0..F).
+# Default layout maps the left side of a QWERTY keyboard (1234 / QWER / ASDF / ZXCV)
+# onto the original COSMAC VIP 4x4 hex keypad.
+key_bindings = [
+  "X", # 0x0
+  "1", # 0x1
+  "2", # 0x2
+  "3", # 0x3
+  "Q", # 0x4
+  "W", # 0x5
+  "E", # 0x6
+  "A", # 0x7
+  "S", # 0x8
+  "D", # 0x9
+  "Z", # 0xA
+  "C", # 0xB
+  "4", # 0xC
+  "R", # 0xD
+  "F", # 0xE
+  "V", # 0xF
+]
