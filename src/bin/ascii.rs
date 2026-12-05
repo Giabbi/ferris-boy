@@ -1,6 +1,6 @@
 //! Created by Zachary Lebak
 //!
-//! THIS FILE IS TEMPORARY.
+//! THIS FILE IS FOR TESTING ONLY.
 //!
 //! This allows for tests to be printed to the terminal
 //! to get a visual test without having to wait for

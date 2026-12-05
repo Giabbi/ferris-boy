@@ -1,7 +1,12 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
-//!
+//! Implements two kinds of randomizers.
+//! 
+//! SystemRNG -
+//!     A basic RNG used the random package
+//! 
+//! FixedRG -
+//!     A fixed number used for testing
 //!
 
 // Random Source Trait
