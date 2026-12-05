@@ -1,7 +1,6 @@
 //! Created by Giancarlo Ambrosino
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
-//!
+//! Window module for rendering roms
 //!
 
 use minifb::{Key, Window, WindowOptions};
