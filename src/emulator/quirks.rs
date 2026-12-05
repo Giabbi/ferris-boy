@@ -1,7 +1,19 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
+//! Defines the different quirk profiles that the emulator supports.
 //!
+//! Currently supported quirk profiles:
+//!     Vip
+//!     Chip48
+//!     SuperChip
+//!
+//! Currently supported quirks:
+//!     shift_uses_vy
+//!     load_store_increments_i
+//!     jump_uses_vx
+//!     sprite_wrap
+//!     vf_reset
+//!     display_wait
 //!
 
 // Quirk Profile
@@ -21,6 +33,8 @@ pub struct Quirks {
     pub load_store_increments_i: bool,
     pub jump_uses_vx: bool,
     pub sprite_wrap: bool,
+    pub vf_reset: bool,
+    pub display_wait: bool,
 }
 
 // Default
@@ -34,13 +48,35 @@ impl Default for Quirks {
 // Impl Quirks
 /// create a new quirk struct from a specific profile
 impl Quirks {
-    pub fn from_profile(_profile: QuirkProfile) -> Self {
-        /* FILL THESE IN PER PROFILE LATER */
-        Quirks {
-            shift_uses_vy: true,
-            load_store_increments_i: true,
-            jump_uses_vx: true,
-            sprite_wrap: true,
+    pub fn from_profile(profile: QuirkProfile) -> Self {
+        match profile {
+            // Vip
+            QuirkProfile::Vip => Quirks {
+                shift_uses_vy: true,
+                load_store_increments_i: true,
+                jump_uses_vx: false,
+                sprite_wrap: false,
+                vf_reset: true,
+                display_wait: true,
+            },
+            // Chip48
+            QuirkProfile::Chip48 => Quirks {
+                shift_uses_vy: false,
+                load_store_increments_i: true,
+                jump_uses_vx: true,
+                sprite_wrap: false,
+                vf_reset: false,
+                display_wait: false,
+            },
+            // SuperChip
+            QuirkProfile::SuperChip => Quirks {
+                shift_uses_vy: false,
+                load_store_increments_i: false,
+                jump_uses_vx: true,
+                sprite_wrap: false,
+                vf_reset: false,
+                display_wait: false,
+            },
         }
     }
 }

@@ -1,16 +1,37 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
+//! Implements the base structure of the emulator, such as defining the Ferris8
+//! struct, which holds all the values needed to emulate a Chip8 system.
 //!
+//! Stored in the Ferris8 struct:
+//!     memory      - the memory of the program (rom should be loaded)  
+//!     v           - 16 registers
+//!     i           - instruction counter
+//!     pc          - program counter
+//!     stack       - call stack
+//!     delay-timer - timer for arbitrary delay
+//!     sound-timer - timer for sound
+//!     display     - the on status of each pixel
+//!     keys        - the press states of the 16 keys
+//!     quirks      - random quirks from different types of chip8 systems
+//!     rng         - which type of rng the cpu is using (System or Fixed)
+//!
+//! Ferris8 implements default, which calls new and using the default quirk profile
+//! and SystemRNG.
 //!
 
 #![allow(dead_code)] // REMOVE THIS WHEN CPU USES EVERYTHING
 
 // Modules
+pub mod cpu;
 pub mod font;
 pub mod instruction;
 pub mod quirks;
 pub mod savestate;
+
+// Test Module
+#[cfg(test)]
+mod tests;
 
 // Packages
 use crate::rng::{RandomSource, SystemRNG};
@@ -22,26 +43,36 @@ pub const WIDTH: usize = 64;
 /// The height of the screen
 pub const HEIGHT: usize = 32;
 
+/// The number of pixels in the screen
+pub const NUM_PIXELS: usize = WIDTH * HEIGHT;
+
 /// The amount of memory chip8 has
 pub const MEMORY_SIZE: usize = 4096;
 
 /// The start of a program, by convention
 pub const PROGRAM_START: usize = 0x200;
 
+/// The number of registers in use by the machine
+pub const NUM_REGISTERS: usize = 16;
+
+/// The number of keys in use by the machine
+pub const NUM_KEYS: usize = 16;
+
 // Ferris8
 /// Contains all of the CPU and other fields needed to run the emulator
 pub struct Ferris8 {
     memory: [u8; MEMORY_SIZE],
-    v: [u8; 16],
+    v: [u8; NUM_REGISTERS],
     i: u16,
     pc: u16,
     stack: Vec<u16>,
     delay_timer: u8,
     sound_timer: u8,
-    display: [bool; WIDTH * HEIGHT],
-    keys: [bool; 16],
+    display: [bool; NUM_PIXELS],
+    keys: [bool; NUM_KEYS],
     quirks: Quirks,
     rng: Box<dyn RandomSource>,
+    waiting_for_display: bool,
 }
 
 // Impl Ferris8
@@ -74,6 +105,7 @@ impl Ferris8 {
             keys: [false; 16],
             quirks,
             rng,
+            waiting_for_display: false,
         }
     }
 
@@ -109,12 +141,6 @@ impl Ferris8 {
         (hi << 8) | lo
     }
 
-    // Step
-    /// Execute the next instruction
-    pub fn step(&mut self) {
-        /* IMPLEMENT THIS */
-    }
-
     // Tick Timers
     /// Ticks the delay and sound timer
     ///
@@ -123,6 +149,9 @@ impl Ferris8 {
         // sat sub avoids overflow
         self.delay_timer = self.delay_timer.saturating_sub(1);
         self.sound_timer = self.sound_timer.saturating_sub(1);
+
+        // reset waiting for display
+        self.waiting_for_display = false;
     }
 
     // Get Display

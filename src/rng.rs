@@ -22,10 +22,10 @@ impl RandomSource for SystemRNG {
 
 // Fixed RNG
 /// returns the same number, used for testing
-pub struct FixedRNG;
+pub struct FixedRNG(pub u8);
 
 impl RandomSource for FixedRNG {
     fn next_byte(&mut self) -> u8 {
-        0u8
+        self.0
     }
 }

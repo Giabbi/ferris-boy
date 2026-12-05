@@ -1,7 +1,6 @@
 //! Created by Zachary Lebak
 //!
-//! --- ADD A DESCRIPTION OF THE FILE LATER
-//!
+//! Defines a quick font set for each hexidecimal digit.
 //!
 
 // FONT START
