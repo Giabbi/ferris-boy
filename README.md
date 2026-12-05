@@ -21,6 +21,11 @@ cargo build --release
 
 Because this workspace contains multiple binaries, pass `--bin ferris8 --` so Cargo forwards all flags and paths directly to the emulator.
 
+Because of compatibility issues with WSL and Wayland Display, preppend
+  "env -u WAYLAND_DISPLAY"
+to every run command.
+Ex: ' env -u WAYLAND_DISPLAY cargo run --bin ferris8 -- "roms/games/Pong (1 player).ch8" '
+
 ### Games (`roms/games/`)
 
 **Pong (1 player)** — *Controls: `1` (up), `Q` (down)*
